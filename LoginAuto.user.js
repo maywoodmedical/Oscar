@@ -1,65 +1,50 @@
 // ==UserScript==
 // @name         LoginAuto
 // @namespace    http://tampermonkey.net/
-// @version      1.1
-// @description  Automatically clicks "Keep other sessions signed in" on Oscar login page as fast as possible
+// @version      1.2
+// @description  Automatically clicks "Keep other sessions signed in" on Oscar login page (once, after the page has fully parsed)
 // @author       Your Name
 // @match        https://maywoodmedicalclinic.openosp.ca/oscar/login.do*
 // @grant        none
-// @run-at       document-start
+// @run-at       document-end
 // @updateURL    https://github.com/maywoodmedical/Oscar/raw/refs/heads/main/LoginAuto.user.js
 // @downloadURL  https://github.com/maywoodmedical/Oscar/raw/refs/heads/main/LoginAuto.user.js
 // ==/UserScript==
 
-(function() {
+(function () {
     'use strict';
 
-    // Target selector for the button
     const BUTTON_SELECTOR = 'button[name="sessionChoice"][value="keep"]';
+    const GUARD_KEY = 'oscarLoginAutoClickedAt';
+    const GUARD_MS = 10000; // don't auto-click again within 10 s (prevents a click loop if the server bounces back here)
 
-    // Function to attempt the click and clear the observer/interval
-    function tryClick(observer = null, intervalId = null) {
+    let clicked = false;
+
+    function clickOnce() {
+        if (clicked) return;
+
         const keepButton = document.querySelector(BUTTON_SELECTOR);
+        if (!keepButton) return;
 
-        if (keepButton) {
-            console.log('[Oscar Script] Found the "Keep sessions" button. Actuating instantly...');
-            keepButton.click();
+        // If we auto-clicked moments ago and landed back here, stop and let the user handle it.
+        try {
+            const last = Number(sessionStorage.getItem(GUARD_KEY) || 0);
+            if (Date.now() - last < GUARD_MS) {
+                console.warn('[Oscar Script] Already auto-clicked recently; not clicking again.');
+                return;
+            }
+            sessionStorage.setItem(GUARD_KEY, String(Date.now()));
+        } catch (e) { /* sessionStorage unavailable; carry on */ }
 
-            // Clean up listeners immediately after clicking
-            if (observer) observer.disconnect();
-            if (intervalId) clearInterval(intervalId);
-            return true;
-        }
-        return false;
+        clicked = true;
+        console.log('[Oscar Script] Clicking "Keep sessions" once.');
+        keepButton.click();
     }
 
-    // 1. First immediate attempt (in case it's somehow already there)
-    if (tryClick()) return;
-
-    // 2. High-speed MutationObserver to catch it the millisecond it hits the DOM
-    const observer = new MutationObserver((mutations, obs) => {
-        if (tryClick(obs)) {
-            // Success, observer stopped inside tryClick
-        }
-    });
-
-    // Start observing the document as it builds
-    observer.observe(document.documentElement, {
-        childList: true,
-        subtree: true
-    });
-
-    // 3. Fail-safe high-frequency interval (runs every 50ms just in case MutationObserver misses a non-standard injection)
-    const intervalId = setInterval(() => {
-        if (tryClick(null, intervalId)) {
-            // Success, interval stopped inside tryClick
-            observer.disconnect(); // Make sure to kill the observer too
-        }
-    }, 50);
-
-    // 4. Safety timeout: Stop looking after 5 seconds to prevent memory leaks if the button isn't on this specific page
-    setTimeout(() => {
-        observer.disconnect();
-        clearInterval(intervalId);
-    }, 5000);
+    // Only act once the whole HTML document (including every hidden form field) has been parsed.
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', clickOnce, { once: true });
+    } else {
+        clickOnce();
+    }
 })();
