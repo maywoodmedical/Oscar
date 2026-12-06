@@ -5,6 +5,8 @@
 // @description  In Administration > System Reports (Security Log / Log Admin Report), turns each Demo number into a link that opens that patient's eChart as the logged-in provider.
 // @match        https://maywoodmedicalclinic.openosp.ca/oscar/administration/*
 // @match        https://maywoodmedicalclinic.openosp.ca/oscar/admin/*
+// @updateURL    https://github.com/maywoodmedical/Oscar/raw/refs/heads/main/AdminSystemReportsDemoNo.user.js
+// @downloadURL  https://github.com/maywoodmedical/Oscar/raw/refs/heads/main/AdminSystemReportsDemoNo.user.js
 // @grant        none
 // @run-at       document-idle
 // ==/UserScript==
