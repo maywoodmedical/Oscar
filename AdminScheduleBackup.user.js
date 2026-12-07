@@ -13,6 +13,8 @@
 // @grant        GM_download
 // @grant        GM_registerMenuCommand
 // @run-at       document-idle
+// @updateURL    https://github.com/maywoodmedical/Oscar/raw/refs/heads/main/AdminScheduleBackup.user.js
+// @downloadURL  https://github.com/maywoodmedical/Oscar/raw/refs/heads/main/AdminScheduleBackup.user.js
 // ==/UserScript==
 
 (function () {
