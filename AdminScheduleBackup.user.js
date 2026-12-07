@@ -17,6 +17,13 @@
 // @downloadURL  https://github.com/maywoodmedical/Oscar/raw/refs/heads/main/AdminScheduleBackup.user.js
 // ==/UserScript==
 
+ /* INSTALL NOTE =======================================
+One-time setup so the offline file saves on its own (Firefox):
+- In the Tampermonkey Dashboard, go to Settings and set Config mode to Advanced.
+- Under Downloads BETA, set Download Mode to Browser API. In the whitelisted file extensions box, add /\.html$/. Firefox will ask once to allow downloads; approve it.
+- In Firefox settings, turn off "Always ask you where to save files". If you leave it on, you'll get a save prompt every time the file updates.
+======================================================== */
+
 (function () {
   'use strict';
 
