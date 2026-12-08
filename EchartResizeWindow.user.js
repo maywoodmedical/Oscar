@@ -9,8 +9,7 @@
 // @downloadURL  https://github.com/maywoodmedical/Oscar/raw/refs/heads/main/EchartResizeWindow.user.js
 // @grant        GM_addStyle
 // @grant        GM.getValue
-// @noframes
-// @version      1.6
+// @version      1.7
 // ==/UserScript==
 //- The @grant directives are needed to restore the proper sandbox.
 /* global $, waitForKeyElements */
@@ -18,10 +17,13 @@
 (function() {
     'use strict';
 
-    // Function to maximize window height and set width to 75% of screen size
+    var inFrame = window !== window.top;                   // eChart inside the Split Viewer
+    var isSplitShell = !inFrame && !!document.getElementById('osv-wrap'); // Split Viewer outer window
+
+    // Function to maximize window height and set width (75% normally, full width with the Split Viewer)
     function maximizeWindow() {
         var screenWidth = window.screen.availWidth;
-        var newWidth = screenWidth * 0.75; // 75% of screen width
+        var newWidth = screenWidth * (isSplitShell ? 1.0 : 0.75);
         var leftPosition = window.screen.left || 0;
         window.resizeTo(newWidth, window.screen.availHeight);
         window.moveTo(leftPosition, 0);
@@ -44,10 +46,10 @@
 
     // Maximize window immediately on document ready
     $(document).ready(function() {
-        maximizeWindow();
+        if (!inFrame) maximizeWindow();
     });
 
-    // Dynamically watch the DOM and wait for the textarea to load
-    waitForKeyElements("#caseNote_note0", handleTextArea);
+    // Dynamically watch the DOM and wait for the textarea to load (not in the Split Viewer shell, which has no note)
+    if (!isSplitShell) waitForKeyElements("#caseNote_note0", handleTextArea);
 
 })();
