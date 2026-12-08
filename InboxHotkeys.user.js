@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         InboxHotkeys
 // @namespace    http://tampermonkey.net/
-// @version      3.2
+// @version      3.3
 // @description  Enter to Label, F1-F4 for Rows 1-4 Inbox items & Acknowledge/Close, Up/Down Arrows for Page Nav, Left/Right for Text Navigation, Auto-resize Lab View and Inboxhub, Auto-space document description hyphen
 // @author       Gemini
 // @match        *://*.openosp.ca/oscar/web/inboxhub/Inboxhub.do*
@@ -31,6 +31,7 @@
     // --- 0. AUTO-RESIZE WINDOW HEIGHT ---
     if (currentUrl.includes("labDisplay.jsp") || currentUrl.includes("Inboxhub.do")) {
         window.addEventListener('load', () => {
+            if (window !== window.top) return; // inside eChart Split Viewer pane: don't resize the eChart window
             const topWin = window.top || window;
             const availableHeight = topWin.screen.availHeight;
             const currentWidth = topWin.outerWidth;
@@ -40,6 +41,18 @@
             topWin.moveTo(leftPos, topPos);
             topWin.resizeTo(currentWidth, availableHeight);
         });
+    }
+
+    // Close this lab/document. Inside the eChart Split Viewer pane, clear the pane
+    // instead of closing the whole eChart window.
+    function closeHere() {
+        if (window !== window.top) {
+            try {
+                const btn = window.top.document.getElementById('osv-close');
+                if (btn) { btn.click(); return; }
+            } catch (e) {}
+        }
+        window.close();
     }
 
     // --- 1. DOCUMENT/LAB VIEW (labDisplay.jsp OR showDocument.jsp) ---
@@ -81,7 +94,7 @@
                     ackBtn.click();
 
                     setTimeout(() => {
-                        window.close();
+                        closeHere();
                     }, 500);
                 }
             }
