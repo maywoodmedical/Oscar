@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MedicationsSignature
 // @namespace    maywood-oscar
-// @version      2.1
+// @version      2.2
 // @description  Automatically stamps the prescribing provider's saved signature onto the Rx, and adjusts Medications window size
 // @match        https://maywoodmedicalclinic.openosp.ca/oscar/oscarRx/*
 // @match        https://maywoodmedicalclinic.openosp.ca/oscar/signature_pad/*
@@ -320,8 +320,11 @@
     renderList();
   }
 
-  // "Signatures" button, fixed to the top-right of the Medications window.
-  if (window === window.top && /\/oscarRx\//i.test(location.pathname)) {
+  // "Signatures" button, fixed to the top-right of the Medications window
+  // (also when Medications is shown in the eChart Split Viewer pane).
+  let inSplitPane = false;
+  try { inSplitPane = !!window.frameElement && window.frameElement.id === 'osv-viewer'; } catch (e) {}
+  if ((window === window.top || inSplitPane) && /\/oscarRx\//i.test(location.pathname)) {
     const link = document.createElement('button');
     link.type = 'button';
     link.textContent = 'Signatures';
