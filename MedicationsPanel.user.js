@@ -7,8 +7,7 @@
 // @downloadURL  https://github.com/maywoodmedical/Oscar/raw/refs/heads/main/MedicationsPanel.user.js
 // @grant        GM_addStyle
 // @grant        GM.getValue
-// @noframes
-// @version      1.2
+// @version      1.3
 // ==/UserScript==
 
 (function() {
